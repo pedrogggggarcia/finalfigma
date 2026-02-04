@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenCity | Accesibilidad Universal</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- 1. SISTEMA DE DISEÑO (Design Tokens) --- */
+        :root {
+            --primary: #18181B;      /* Negro casi puro para contraste máximo */
+            --accent: #2563EB;       /* Azul Klein elegante para acciones */
+            --bg-body: #FAFAFA;      /* Blanco roto muy suave */
+            --bg-surface: #FFFFFF;   /* Blanco puro */
+            --border: #E4E4E7;       /* Gris muy claro para líneas */
+            --text-main: #27272A;
+            --text-muted: #71717A;
+            --radius: 8px;           /* Bordes ligeramente redondeados, no "burbuja" */
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --max-width: 1100px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased; /* Texto más nítido en Mac */
+        }
+
+        /* --- 2. UTILIDADES DE TEXTO Y LAYOUT --- */
+        h1, h2, h3 { letter-spacing: -0.03em; color: var(--primary); }
+        h1 { font-size: 3.5rem; line-height: 1.1; font-weight: 700; }
+        h2 { font-size: 2rem; font-weight: 600; }
+        p { color: var(--text-muted); font-size: 1.05rem; }
+        
+        .container { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; }
+        .flex { display: flex; align-items: center; }
+        .grid { display: grid; gap: 24px; }
+        .hidden { display: none !important; }
+        .center-text { text-align: center; }
+        
+        /* Botones: Estilo "Outline" elegante */
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex; align-items: center; gap: 8px;
+            border: 1px solid transparent;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background-color: #000; transform: translateY(-1px); }
+        
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-secondary:hover { border-color: var(--primary); }
+
+        /* --- 3. COMPONENTES: HEADER --- */
+        header {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(8px);
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner { height: 70px; justify-content: space-between; }
+        .logo { font-weight: 700; font-size: 1.3rem; display: flex; align-items: center; gap: 8px; letter-spacing: -0.5px; }
+        .menu a { margin-left: 24px; text-decoration: none; color: var(--text-muted); font-weight: 500; font-size: 0.9rem; }
+        .menu a:hover { color: var(--primary); }
+
+        /* --- 4. HERO SECTION --- */
+        .hero { padding: 120px 0 80px; }
+        .hero-content { max-width: 700px; margin: 0 auto; }
+        .badge {
+            display: inline-block; padding: 6px 12px;
+            background: #EFF6FF; color: var(--accent);
+            border-radius: 100px; font-size: 0.8rem; font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        /* --- 5. TARJETAS (CLEAN CARDS) --- */
+        .card-grid { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .card:hover {
+            border-color: var(--text-muted);
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
+        }
+        .card-icon {
+            width: 48px; height: 48px;
+            background: #F4F4F5; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; font-size: 1.5rem; color: var(--primary);
+        }
+
+        /* --- 6. SIMULACIÓN DE APLICACIONES (DASHBOARD CLEAN) --- */
+        .app-view { min-height: 100vh; padding-top: 40px; background: #F8FAFC; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dashboard-header {
+            margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .dashboard-layout {
+            display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start;
+        }
+        .sidebar {
+            background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px;
+        }
+        .sidebar-item {
+            padding: 10px 12px; border-radius: 6px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 0.9rem;
+        }
+        .sidebar-item.active { background: #F4F4F5; color: var(--primary); font-weight: 600; }
+        .sidebar-item:hover { background: #FAFAFA; color: var(--primary); }
+
+        .main-content {
+            background: white; border: 1px solid var(--border); border-radius: var(--radius); min-height: 500px; padding: 24px; position: relative;
+        }
+
+        /* ELEMENTOS UI ESPECÍFICOS */
+        .map-placeholder {
+            width: 100%; height: 100%; background: #F1F5F9; border-radius: 4px; position: relative;
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 20px 20px;
+        }
+        .map-marker {
+            position: absolute; top: 40%; left: 55%;
+            background: var(--accent); color: white; padding: 8px 16px;
+            border-radius: 30px; font-size: 0.8rem; font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            cursor: pointer; transition: 0.2s;
+        }
+        .map-marker:hover { transform: scale(1.1); }
+
+        /* FOOTER */
+        footer { border-top: 1px solid var(--border); padding: 60px 0; margin-top: 80px; background: white; }
+        .footer-content { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.9rem; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container nav-inner flex">
+            <div class="logo" onclick="goHome()" style="cursor: pointer;">
+                <div style="width: 24px; height: 24px; background: var(--primary); border-radius: 4px;"></div>
+                OpenCity.
+            </div>
+            <nav class="menu">
+                <a href="#" onclick="goHome()">Inicio</a>
+                <a href="#solutions">Soluciones</a>
+                <a href="#about">Manifiesto</a>
+                <a href="#contact" class="btn btn-primary" style="margin-left: 24px; padding: 8px 16px; color: white;">Contactar</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="home-view">
+        
+        <section class="hero container center-text">
+            <div class="hero-content">
+                <span class="badge">Novedad: Versión 2.0 Lanzada</span>
+                <h1 style="margin-bottom: 24px;">Tecnología invisible para una accesibilidad real.</h1>
+                <p style="margin-bottom: 40px; line-height: 1.8;">
+                    Una plataforma unificada que conecta infraestructuras urbanas con las necesidades individuales de cada ciudadano. Sin barreras, sin complicaciones.
+                </p>
+                <div style="display: flex; gap: 12px; justify-content: center;">
+                    <button class="btn btn-primary" onclick="scrollToSection('solutions')">Ver Herramientas</button>
+                    <button class="btn btn-secondary" onclick="alert('Descargando PDF explicativo...')">Leer Documentación</button>
+                </div>
+            </div>
+            <div style="margin-top: 60px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05);">
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop" style="width: 100%; height: auto; display: block; opacity: 0.9;" alt="Ciudad moderna">
+            </div>
+        </section>
+
+        <section id="solutions" class="container" style="padding: 80px 0;">
+            <div class="center-text" style="margin-bottom: 60px;">
+                <h2 style="margin-bottom: 16px;">Nuestras Soluciones</h2>
+                <p>Tres pilares fundamentales para la autonomía personal.</p>
+            </div>
+
+            <div class="grid card-grid">
+                <div class="card" onclick="openApp('parking')">
+                    <div class="card-icon"><i class="ph ph-map-pin"></i></div>
+                    <h3>Urban Parking</h3>
+                    <p style="margin: 12px 0 24px;">Localización precisa de plazas PMR con sensores de disponibilidad en tiempo real.</p>
+                    <span style="font-weight: 600; font-size: 0.9rem; color: var(--primary); display: flex; align-items: center; gap: 4px;">
+                        Acceder <i class="ph ph-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div class="card" onclick="openApp('voice')">
+                    <div class="card-icon"><i class="ph ph-chats"></i></div>
+                    <h3>Live Transcribe</h3>
+                    <p style="margin: 12px 0 24px;">Comunicación fluida mediante transcripción instantánea de voz a texto.</p>
+                    <span style="font-weight: 600; font-size: 0.9rem; color: var(--primary); display: flex; align-items: center; gap: 4px;">
+                        Iniciar <i class="ph ph-arrow-right"></i>
+                    </span>
+                </div>
+
+                <div class="card" onclick="openApp('jobs')">
+                    <div class="card-icon"><i class="ph ph-briefcase"></i></div>
+                    <h3>Inclusive Jobs</h3>
+                    <p style="margin: 12px 0 24px;">Conexión directa con empresas comprometidas con la diversidad laboral.</p>
+                    <span style="font-weight: 600; font-size: 0.9rem; color: var(--primary); display: flex; align-items: center; gap: 4px;">
+                        Buscar <i class="ph ph-arrow-right"></i>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container footer-content">
+                <div>
+                    <strong>OpenCity Inc.</strong>
+                    <p style="font-size: 0.85rem; margin-top: 8px;">Diseñado para todos.</p>
+                </div>
+                <div style="display: flex; gap: 32px;">
+                    <a href="#">Privacidad</a>
+                    <a href="#">Términos</a>
+                    <a href="#">Contacto</a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <div id="app-parking" class="app-view hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="flex" style="gap: 12px;">
+                    <div style="background: var(--primary); color: white; padding: 6px; border-radius: 4px;"><i class="ph ph-car"></i></div>
+                    <h3 style="font-size: 1.2rem; margin: 0;">Panel de Movilidad</h3>
+                </div>
+                <button class="btn btn-secondary" onclick="closeApp()">Cerrar Aplicación</button>
+            </div>
+
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <div class="sidebar-item active"><i class="ph ph-map-trifold"></i> Mapa en vivo</div>
+                    <div class="sidebar-item"><i class="ph ph-clock-counter-clockwise"></i> Historial</div>
+                    <div class="sidebar-item"><i class="ph ph-gear"></i> Ajustes</div>
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+                    <div style="padding: 12px; background: #F8FAFC; border-radius: 6px;">
+                        <small style="color: var(--text-muted);">Estado del GPS</small>
+                        <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px; color: #10B981; font-size: 0.85rem; font-weight: 600;">
+                            <div style="width: 8px; height: 8px; background: #10B981; border-radius: 50%;"></div> Conectado
+                        </div>
+                    </div>
+                </aside>
+                
+                <section class="main-content" style="padding: 0; overflow: hidden;">
+                    <div class="map-placeholder">
+                        <div class="map-marker" onclick="alert('Ruta calculada: 3 minutos a pie.')">
+                            PMR Libre (A 50m)
+                        </div>
+                        <div class="map-marker" style="top: 60%; left: 30%; background: #64748B;">
+                            Ocupado
+                        </div>
+                        
+                        <div style="position: absolute; bottom: 24px; left: 24px; background: white; padding: 16px; border-radius: 8px; border: 1px solid var(--border); box-shadow: var(--shadow);">
+                            <strong>Calle Serrano, 45</strong>
+                            <p style="font-size: 0.85rem; margin-top: 4px;">Plaza ancha • Acceso rampa</p>
+                            <button class="btn btn-primary" style="margin-top: 12px; width: 100%; font-size: 0.85rem; padding: 8px;">Reservar</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-voice" class="app-view hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="flex" style="gap: 12px;">
+                    <div style="background: var(--primary); color: white; padding: 6px; border-radius: 4px;"><i class="ph ph-microphone"></i></div>
+                    <h3 style="font-size: 1.2rem; margin: 0;">Transcriptor</h3>
+                </div>
+                <button class="btn btn-secondary" onclick="closeApp()">Cerrar Aplicación</button>
+            </div>
+
+            <div class="main-content" style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column;">
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+                    <div style="align-self: flex-start; background: #F4F4F5; padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 70%;">
+                        Hola, buenos días. ¿En qué puedo ayudarle?
+                    </div>
+                    <div style="align-self: flex-end; background: var(--primary); color: white; padding: 12px 16px; border-radius: 12px 12px 0 12px; max-width: 70%;">
+                        Necesito renovar mi tarjeta de transporte.
+                    </div>
+                    <div style="align-self: flex-start; background: #F4F4F5; padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 70%;">
+                        De acuerdo. Por favor, pase por el mostrador número 4.
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border); padding-top: 24px; display: flex; gap: 16px; align-items: center;">
+                    <div style="width: 40px; height: 40px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ef4444;">
+                        <i class="ph-fill ph-record" style="animation: pulse 1s infinite;"></i>
+                    </div>
+                    <div style="flex: 1; color: var(--text-muted); font-style: italic;">Escuchando conversación...</div>
+                    <button class="btn btn-secondary">Pausar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-jobs" class="app-view hidden">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="flex" style="gap: 12px;">
+                    <div style="background: var(--primary); color: white; padding: 6px; border-radius: 4px;"><i class="ph ph-briefcase"></i></div>
+                    <h3 style="font-size: 1.2rem; margin: 0;">Ofertas Activas</h3>
+                </div>
+                <button class="btn btn-secondary" onclick="closeApp()">Cerrar Aplicación</button>
+            </div>
+
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <div class="sidebar-item active">Todas las ofertas</div>
+                    <div class="sidebar-item">Teletrabajo</div>
+                    <div class="sidebar-item">Media Jornada</div>
+                </aside>
+                
+                <section class="main-content" style="padding: 0; background: transparent; border: none;">
+                    <div class="grid" style="gap: 16px;">
+                        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin-bottom: 4px;">Diseñador Gráfico Accesible</h4>
+                                <p style="font-size: 0.9rem;">Studio Design • Madrid (Híbrido)</p>
+                                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                                    <span style="font-size: 0.75rem; background: #F4F4F5; padding: 4px 8px; border-radius: 4px;">Junior</span>
+                                    <span style="font-size: 0.75rem; background: #EFF6FF; color: var(--accent); padding: 4px 8px; border-radius: 4px;">Adaptado Silla Ruedas</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="alert('Solicitud enviada')">Aplicar</button>
+                        </div>
+
+                         <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin-bottom: 4px;">Administrativo de Cuentas</h4>
+                                <p style="font-size: 0.9rem;">Banco Global • Remoto 100%</p>
+                                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                                    <span style="font-size: 0.75rem; background: #F4F4F5; padding: 4px 8px; border-radius: 4px;">Senior</span>
+                                    <span style="font-size: 0.75rem; background: #F0FDF4; color: #166534; padding: 4px 8px; border-radius: 4px;">Software Lector Pantalla</span>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="alert('Solicitud enviada')">Aplicar</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openApp(id) {
+            document.getElementById('home-view').classList.add('hidden');
+            // Ocultar todas primero
+            document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+            // Mostrar la deseada
+            document.getElementById('app-' + id).classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function closeApp() {
+            document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById('home-view').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function goHome() {
+            closeApp();
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+
+    <style>
+        /* Animación para el icono de grabación */
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</body>
+</html>
